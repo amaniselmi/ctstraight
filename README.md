@@ -1,7 +1,7 @@
 # ctstraight
 
 [![tests](https://github.com/amaniselmi/ctstraight/actions/workflows/tests.yml/badge.svg)](https://github.com/amaniselmi/ctstraight/actions/workflows/tests.yml)
-![version](https://img.shields.io/badge/version-0.2.1-blue)
+[![PyPI](https://img.shields.io/pypi/v/ctstraight)](https://pypi.org/project/ctstraight/)
 ![python](https://img.shields.io/badge/python-3.10%20to%203.14-blue)
 ![licence](https://img.shields.io/badge/licence-MIT-green)
 ![status](https://img.shields.io/badge/status-research%20use%20only-orange)
