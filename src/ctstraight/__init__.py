@@ -4,4 +4,4 @@ from .core import (ScanResult, SliceResult, crop_pad_resize, dicom_to_uint8, mid
 
 __all__ = ["ScanResult", "SliceResult", "crop_pad_resize", "dicom_to_uint8", "midline_angle", "mirror_pair",
            "straighten", "straighten_scan"]
-__version__ = "0.1.1"
+__version__ = "0.2.0"

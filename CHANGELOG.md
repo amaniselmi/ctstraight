@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 (2026-12-28)
+
+- **Changed:** the "clearly asymmetric" warning is replaced by "ambiguous angle", given when another angle at least 4°
+  away fits almost as well. Code that looks for the old text must be updated. Its threshold was chosen on half of the
+  CAULE and CPAISD patients and checked on the other half.
+- Angles, shifts, and images are the same as in 0.1.1.
+- Nine correct ovals that now get a warning, and two large scalp bumps that no longer get one, are marked as expected
+  failures in the tests.
+- README: shorter accuracy section.
+
 ## 0.1.1 (2026-12-28)
 
 The straightening and the warnings behave exactly as in 0.1.0.

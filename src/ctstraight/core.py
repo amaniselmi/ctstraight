@@ -13,10 +13,11 @@ from PIL import Image
 LEVEL = 10             # gray level above which a pixel belongs to the head
 MAX_DEG = 20           # the angle search covers -MAX_DEG .. +MAX_DEG
 
-# Warning thresholds. Chosen by hand for synthetic shapes, not calibrated on real scans.
+# Warning thresholds. MIN_GAP was chosen on real slices (CAULE, CPAISD), the two others by hand on synthetic shapes.
 ROUND_RATIO = 1.10     # long axis / short axis of the outline below this: almost round
 EDGE_CONTACT = 0.15    # share of the head's width (or height) lying on an image edge above this: cut
-ASYMMETRY = 0.05       # left-right mismatch / head area, at the best angle, above this: clearly asymmetric
+MIN_GAP = 0.018        # mismatch of the best competing angle minus that of the best angle, below this: ambiguous
+RIVAL_DEG = 4          # a competing angle is at least this many degrees away from the best one
 
 
 class SliceResult(NamedTuple):
@@ -88,18 +89,21 @@ def _shift_x(a, dx):
 
 
 def _search_angle(img, max_deg=MAX_DEG, step=1, small=96, level=LEVEL):
-    """Grid search: rotate the mask, centre it, compare it with its left-right flip. Returns (angle, mismatch)."""
+    """Grid search: rotate the mask, centre it, compare it with its left-right flip. Returns (angle, gap):
+    the gap is how much worse the best competing angle fits (small: two different angles fit almost equally well)."""
     m0 = Image.fromarray((_head_mask(img, level) * 255).astype(np.uint8)).resize((small, small), Image.BILINEAR)
-    best, best_err = 0.0, np.inf
+    best, best_err, tried = 0.0, np.inf, []
     for ang in np.arange(-max_deg, max_deg + step, step):
         m = np.asarray(m0.rotate(float(ang), resample=Image.BILINEAR), np.float32) / 255
         if m.sum() <= 0:
             continue
         m = _shift_x(m, _center_shift(m))
         err = np.abs(m - m[:, ::-1]).sum() / m.sum()
+        tried.append((float(ang), float(err)))
         if err < best_err - 1e-9 or (abs(err - best_err) <= 1e-9 and abs(ang) < abs(best)):
             best, best_err = float(ang), float(err)
-    return best, best_err
+    rivals = [err for ang, err in tried if abs(ang - best) >= RIVAL_DEG]
+    return best, min(rivals) - best_err if rivals else np.inf
 
 
 def midline_angle(img, max_deg=MAX_DEG, step=1, small=96):
@@ -147,15 +151,15 @@ def _estimate(a):
     m = _head_mask(a)
     if not m.any():
         return float("nan"), ["empty: no pixel above the head threshold"]
-    angle, mismatch = _search_angle(crop_pad_resize(a))
+    angle, gap = _search_angle(crop_pad_resize(a))
     why = []
     ratio, contact = _axis_ratio(m), _edge_contact(m)
     if ratio < ROUND_RATIO:
         why.append(f"almost round: axis ratio {ratio:.2f}, the angle is poorly defined")
     if contact > EDGE_CONTACT:
         why.append("cut by the image edge: the outline is incomplete")
-    if mismatch > ASYMMETRY:
-        why.append(f"clearly asymmetric: left-right mismatch {mismatch:.0%} of the head area")
+    if gap < MIN_GAP:
+        why.append(f"ambiguous angle: another angle, at least {RIVAL_DEG} degrees away, fits almost as well")
     if abs(angle) >= MAX_DEG:
         why.append(f"search limit: the best angle is at {MAX_DEG} degrees, the true tilt may be larger")
     return angle, why

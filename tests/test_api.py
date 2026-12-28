@@ -69,7 +69,7 @@ def test_scan_uses_the_median_angle_and_one_shift():
     assert r.images.shape == (7, 256, 256) and len(r.warnings) == 7
     assert r.angle == np.nanmedian(r.slice_angles) and abs(r.angle - 9) <= 1
     assert np.isnan(r.slice_angles[6]) and "empty" in r.warnings[6]
-    assert "clearly asymmetric" in r.warnings[5] and r.warnings[0] is None
+    assert "ambiguous angle" in r.warnings[5] and r.warnings[0] is None
     expected = np.asarray(Image.fromarray(normal[0]).rotate(r.angle, resample=Image.BILINEAR))
     assert np.array_equal(r.images[0], np.roll(expected, r.shift, axis=1))
 
