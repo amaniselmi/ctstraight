@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ctstraight"
+version = "0.1.0"
+description = "Straighten the in-plane head tilt of axial head CT slices, from the head outline only. Research use only."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Amani Selmi" }]
+dependencies = ["numpy", "Pillow"]
+# PyPI rejects any package that carries this classifier: a guard against an accidental upload.
+classifiers = ["Private :: Do Not Upload"]
+
+[project.optional-dependencies]
+dicom = ["pydicom"]
+test = ["pytest", "pydicom"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
