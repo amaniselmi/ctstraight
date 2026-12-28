@@ -1,6 +1,7 @@
 # ctstraight
 
-![version](https://img.shields.io/badge/version-0.1.0-blue)
+[![tests](https://github.com/amaniselmi/ctstraight/actions/workflows/tests.yml/badge.svg)](https://github.com/amaniselmi/ctstraight/actions/workflows/tests.yml)
+![version](https://img.shields.io/badge/version-0.1.1-blue)
 ![python](https://img.shields.io/badge/python-3.10%20to%203.14-blue)
 ![licence](https://img.shields.io/badge/licence-MIT-green)
 ![status](https://img.shields.io/badge/status-research%20use%20only-orange)
@@ -43,7 +44,7 @@ Tested on Linux only.
 
 ## Installation
 
-The package is not on PyPI. With access to this repository:
+The package is not on PyPI. Install it from GitHub:
 
 ```bash
 pip install "git+https://github.com/amaniselmi/ctstraight.git"
@@ -121,44 +122,37 @@ on CPAISD. For each dataset, 50 patients were chosen at random, with 3 slices ea
 This shows that the angle is **repeatable**, not that it matches the true midline. That comparison needs midlines marked
 by a human reader and has not been done yet.
 
-The warnings are too sensitive on real heads: 67% of the CAULE slices and 73% of the CPAISD slices had one, most often
-"clearly asymmetric".
+### Do the warnings predict errors?
+
+**Only weakly.** This was measured on 104 patients (48 CAULE, 56 CPAISD), 3 slices each, with the same four rotations. A
+slice counts as wrong if the angle was more than 2° off in at least one of them.
+
+| | CAULE | CPAISD | Both |
+|---|---|---|---|
+| Slices with a warning | 82 of 144 (57%) | 118 of 168 (70%) | 200 of 312 (64%) |
+| Wrong, with a warning | 7 of 82 (8.5%) | 17 of 118 (14.4%) | 24 of 200 (12.0%) |
+| Wrong, without a warning | 6 of 62 (9.7%) | 1 of 50 (2.0%) | 7 of 112 (6.2%) |
+
+The "clearly asymmetric" warning is the weak part: its asymmetry value does not separate wrong slices from right ones
+(AUC 0.53, 95% interval 0.41 to 0.64; 0.5 is chance). A new threshold, chosen on the other half of the patients, did not
+fix this, so the threshold is unchanged in 0.1.1.
 
 ### Known angles on synthetic heads
 
-Measured on synthetic heads with exactly known angles: 77 tilts from -19° to 19° per row.
-
-![A synthetic head before and after straightening](assets/before_after.png)
-
-| Synthetic head | Mean error | Worst error | Error > 2° | Slices with a warning | Error > 2° and no warning |
-|---|---|---|---|---|---|
-| oval | 0.25 | 0.50 | 0 | 0 | 0 |
-| oval, off centre | 0.25 | 0.50 | 0 | 0 | 0 |
-| oval, less long (ratio 1.15) | 0.25 | 0.50 | 0 | 0 | 0 |
-| round (ratio 1.00) | 9.62 | 19.00 | 68 | 77 | 0 |
-| almost round (ratio 1.05) | 0.40 | 1.50 | 0 | 77 | 0 |
-| cut at the side | 5.10 | 10.00 | 62 | 77 | 0 |
-| cut at the top | 1.29 | 3.50 | 14 | 77 | 0 |
-| cut at a corner | 5.19 | 11.00 | 55 | 77 | 0 |
-| small scalp bump | 0.74 | 3.50 | 5 | 8 | 0 |
-| large scalp bump | 7.21 | 10.00 | 74 | 77 | 0 |
-| large bump at the side | 7.99 | 10.00 | 77 | 77 | 0 |
-| small bump at 20°, rounder head (ratio 1.15) | 1.06 | 3.50 | 15 | 5 | 10 |
-| small bump at 50°, rounder head (ratio 1.15) | 0.95 | 4.00 | 16 | 6 | 13 |
-| small bump at 90°, rounder head (ratio 1.15) | 2.36 | 5.50 | 46 | 51 | 16 |
-| small bump at 130°, rounder head (ratio 1.15) | 0.95 | 4.00 | 16 | 6 | 13 |
+Synthetic heads have an exactly known angle. Each shape was tested at 77 tilts from -19° to 19°.
 
 - **Plain ovals:** the error is at most 0.5°, which comes from the 1° search step.
 - **Round, cut, and large-bump heads:** the angle is often wrong, by up to 19°. All of these slices had a warning.
-- **Known gap:** on a rather round head, a small scalp bump can give an error of more than 2° **with no warning**
-  (last four rows).
+- **Known gap:** on a rather round head, a small scalp bump can give an error of up to 4° **with no warning**.
+
+The full table is printed by `python tools/measure_errors.py`.
 
 ## Limits
 
 - **In-plane rotation only.** It cannot correct gantry tilt, or a head that is nodding or turned sideways.
 - **Not validated against the true midline on real scans.** Only the consistency of the angle was measured on them.
-- **Warnings appear on most real slices.** The thresholds were set by hand, and it is not known yet how well a warning
-  predicts a wrong angle.
+- **Warnings are a weak guide on real slices.** They appear on most of them, and a slice without a warning can still be
+  wrong.
 - **Tilts up to 20°.** Larger tilts are only partly corrected, with a warning.
 - **The head must be the only bright object.** Every pixel above gray level 10 counts as head, so a visible head
   holder, table, or text label changes the angle. Remove them first.
@@ -173,11 +167,11 @@ cd ctstraight
 pip install -e ".[test]"
 pytest                            # tests
 python tools/measure_errors.py    # accuracy table
-python tools/make_figure.py       # pictures (Pillow 10.1 or later)
+python tools/make_figure.py       # picture (Pillow 10.1 or later)
 ```
 
-**Expected result: 176 tests pass and 40 fail.** The 40 failures ask for an error of at most 2° on cut and bumped heads,
-which the method does not reach. They are kept as a record of this limit.
+**Expected result: 176 passed, 40 xfailed.** The 40 expected failures ask for an error of at most 2° on cut and bumped
+heads, which the method does not reach. They still run, with unchanged tolerances, as a record of this limit.
 
 Changes between versions are listed in [CHANGELOG.md](CHANGELOG.md).
 
@@ -185,10 +179,10 @@ Changes between versions are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ```bibtex
 @software{selmi_ctstraight_2026,
-  author  = {Selmi, Amani},
+  author  = {Selmi, Amani and Ben Hadj-Alouane, Nejib and Turki-Hadj Alouane, Monia},
   title   = {ctstraight: in-plane straightening of axial head CT slices},
   year    = {2026},
-  version = {0.1.0},
+  version = {0.1.1},
   url     = {https://github.com/amaniselmi/ctstraight}
 }
 ```
