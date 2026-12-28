@@ -11,13 +11,25 @@ requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Amani Selmi" }]
-dependencies = ["numpy", "Pillow"]
+dependencies = ["numpy>=1.22.4", "Pillow>=9.1"]
 # PyPI rejects any package that carries this classifier: a guard against an accidental upload.
-classifiers = ["Private :: Do Not Upload"]
+classifiers = [
+    "Private :: Do Not Upload",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+
+[project.urls]
+Repository = "https://github.com/amaniselmi/ctstraight"
+Changelog = "https://github.com/amaniselmi/ctstraight/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
-dicom = ["pydicom"]
-test = ["pytest", "pydicom"]
+dicom = ["pydicom>=3.0.1"]
+test = ["pytest", "pydicom>=3.0.1"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
