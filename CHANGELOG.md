@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 (2026-12-28)
+
+Packaging only: the code and the results are the same as in 0.2.0.
+
+- Prepared for PyPI: upload workflow with Trusted Publishing, install commands, and absolute links in the README.
+- The source archive now contains everything needed to run the tests.
+
 ## 0.2.0 (2026-12-28)
 
 - **Changed:** the "clearly asymmetric" warning is replaced by "ambiguous angle", given when another angle at least 4°

@@ -1,7 +1,7 @@
 # ctstraight
 
 [![tests](https://github.com/amaniselmi/ctstraight/actions/workflows/tests.yml/badge.svg)](https://github.com/amaniselmi/ctstraight/actions/workflows/tests.yml)
-![version](https://img.shields.io/badge/version-0.2.0-blue)
+![version](https://img.shields.io/badge/version-0.2.1-blue)
 ![python](https://img.shields.io/badge/python-3.10%20to%203.14-blue)
 ![licence](https://img.shields.io/badge/licence-MIT-green)
 ![status](https://img.shields.io/badge/status-research%20use%20only-orange)
@@ -11,7 +11,7 @@ Straighten axial head CT slices that are tilted in the image plane.
 `ctstraight` finds the rotation that makes the **outline of the head** most left-right symmetric, rotates the slice, and
 centres the head horizontally. Only the outline is used, so a lesion inside the brain does not change the angle.
 
-![A real head CT slice before and after straightening](assets/before_after_ct.png)
+![A real head CT slice before and after straightening](https://raw.githubusercontent.com/amaniselmi/ctstraight/main/assets/before_after_ct.png)
 
 *A real slice, tilted by 14° for this example. Source: [CT of a normal brain, axial
 18](https://commons.wikimedia.org/wiki/File:CT_of_a_normal_brain,_axial_18.png), Mikael Häggström, M.D., CC0, published
@@ -43,16 +43,14 @@ Tested on Linux only.
 
 ## Installation
 
-The package is not on PyPI. Install it from GitHub:
-
 ```bash
-pip install "git+https://github.com/amaniselmi/ctstraight.git"
+pip install ctstraight
 ```
 
 To read DICOM files as well:
 
 ```bash
-pip install "ctstraight[dicom] @ git+https://github.com/amaniselmi/ctstraight.git"
+pip install "ctstraight[dicom]"
 ```
 
 ## Quick start
@@ -152,7 +150,7 @@ python tools/make_figure.py       # picture (Pillow 10.1 or later)
 **Expected result: 165 passed, 51 xfailed.** The expected failures are known limits of the method on difficult head
 shapes. They still run, with unchanged tolerances, and each one has a written reason.
 
-Changes between versions are listed in [CHANGELOG.md](CHANGELOG.md).
+Changes between versions are listed in [CHANGELOG.md](https://github.com/amaniselmi/ctstraight/blob/main/CHANGELOG.md).
 
 ## Citation
 
@@ -161,14 +159,14 @@ Changes between versions are listed in [CHANGELOG.md](CHANGELOG.md).
   author  = {Selmi, Amani and Ben Hadj-Alouane, Nejib and Turki-Hadj Alouane, Monia},
   title   = {ctstraight: in-plane straightening of axial head CT slices},
   year    = {2026},
-  version = {0.2.0},
+  version = {0.2.1},
   url     = {https://github.com/amaniselmi/ctstraight}
 }
 ```
 
 ## Licence
 
-[MIT](LICENSE), Copyright (c) 2026 Amani Selmi. The core functions come from
+[MIT](https://github.com/amaniselmi/ctstraight/blob/main/LICENSE), Copyright (c) 2026 Amani Selmi. The core functions come from
 [ncct-stroke-patient-split](https://github.com/amaniselmi/ncct-stroke-patient-split).
 
 The CT slice in `assets/` is by Mikael Häggström, M.D., under
